@@ -2,6 +2,14 @@
 
 接口要变的地方先写在这里。兼容和弃用的规则见 [README → 兼容和弃用](README.md#兼容和弃用)：只做加法，要删要改的至少再留 60 天。每条后面括号里是版本号。
 
+## 2026-11-26 · 停止返回 counts.regenToday、counts.styles（1.20.0）
+
+按 1.10.1 写好的日子（[弃用中](README.md#弃用中)），只删这两个字段，别的不变。
+
+- **`counts.regenToday`、`counts.styles`**：`GET /me/inbox`，隐藏（`POST /me/stars/{n}/hide`）、恢复（`…/unhide`）的回答里的 `counts` 不再有这两个字段。网页上从来不显示，是仓库里的数据。
+- 带着它们的回答原来有 `Sunset: Wed, 25 Nov 2026 16:00:00 GMT`；现在这些回答只在还带着 12-26 那批字段时才有 `Deprecation` / `Sunset`。
+- 「弃用中」只剩 2026-12-26 那批：`teen`、`adj`、`vibe`、`can`、`need`。
+
 ## 2026-11-12 · 公开的社团列表（1.19.2）
 
 只加不改，没有新权限。开发者反馈拿不到任何真实的社团短码。

@@ -1978,8 +1978,6 @@
         "in": 2,
         "out": 2,
         "mutual": 1,
-        "regenToday": 0,
-        "styles": [],
         "notes": 3,
         "msgs": 1
       },
@@ -3126,8 +3124,6 @@
         "in": 1,
         "out": 2,
         "mutual": 1,
-        "regenToday": 0,
-        "styles": [],
         "notes": 3,
         "msgs": 0
       }
@@ -3155,8 +3151,6 @@
         "in": 2,
         "out": 2,
         "mutual": 1,
-        "regenToday": 0,
-        "styles": [],
         "notes": 3,
         "msgs": 0
       }

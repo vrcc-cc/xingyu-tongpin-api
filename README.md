@@ -1309,7 +1309,7 @@ GET /api/v1/boards/maps?limit=20&offset=20 → {"maps": [第 21–40 名], "next
 ```
 
 - `cards`：连向玩家的星，最近的在前。
-- `counts`：连向我（`in`）、我连向（`out`）、互相连上（`mutual`）的人数，未读通知（`notes`）、未读私聊（`msgs`）。`regenToday`、`styles` 已弃用（网页不显示），2026-11-26 起不再返回。
+- `counts`：连向我（`in`）、我连向（`out`）、互相连上（`mutual`）的人数，未读通知（`notes`）、未读私聊（`msgs`）。（`regenToday`、`styles` 2026-11-26 起不再返回。）
 - `seen`：上次看过的最新时间，`at` 比它新的就是新的。
 - `cross`：星轨相交，`{"n": 一共几颗, "fresh": 还没看过的几颗}`；`fresh` 不算已经互相连上的星（2026-10-31 起）。
 
@@ -1707,7 +1707,7 @@ curl -H "X-Client: app_0123456789abcdef" -H "Authorization: Bearer <access_token
 已经在用的客户端不会因为接口更新突然坏掉。具体是这几条（1.14.0 写明）：
 
 1. **v1 里只做加法**：会加接口、字段、可选参数和错误码。客户端要忽略不认识的字段；不认识的错误码按 HTTP 状态码处理。
-2. **要删字段、改类型、改含义或改状态码**：先在 [CHANGELOG](CHANGELOG.md) 和下面的「[弃用中](#弃用中)」写明哪天停，旧的至少再留 **60 天**（网页不显示的仓库数据可以更快，比如 `counts.regenToday`）。这段时间里，带着弃用字段的回答有三个响应头，openapi 里也标着 `deprecated: true`：
+2. **要删字段、改类型、改含义或改状态码**：先在 [CHANGELOG](CHANGELOG.md) 和下面的「[弃用中](#弃用中)」写明哪天停，旧的至少再留 **60 天**（网页不显示的仓库数据可以更快，比如 2026-11-26 停掉的 `counts.regenToday`）。这段时间里，带着弃用字段的回答有三个响应头，openapi 里也标着 `deprecated: true`：
    - `Deprecation: @1792857600`（[RFC 9745](https://www.rfc-editor.org/rfc/rfc9745)）：从什么时候起弃用（这里是 2026-10-27 北京时间零点）；
    - `Sunset: Fri, 25 Dec 2026 16:00:00 GMT`（[RFC 8594](https://www.rfc-editor.org/rfc/rfc8594)）：这个回答里最早停的那个字段哪天停（北京时间零点）；
    - `Link: <…#弃用中>; rel="deprecation"`：指向「弃用中」这张表。
@@ -1722,7 +1722,6 @@ curl -H "X-Client: app_0123456789abcdef" -H "Authorization: Bearer <access_token
 
 | 字段 | 在哪 | 为什么 | 哪天起不再返回 |
 | --- | --- | --- | --- |
-| `counts.regenToday`、`counts.styles` | `me/inbox`，隐藏、恢复的回答 | 网页不显示，是仓库里的数据 | 2026-11-26 |
 | `teen`、`adj` | `me/board`、地图页 | 网页不显示，是内部的标记和排序分 | 2026-12-26 |
 | `vibe` | `me/card` 和所有星卡 | 网页的星卡上不显示 | 2026-12-26 |
 | `can`、`need` | `me/maps/{world}`、打分的回答 | 谁都能打分，恒为 `true` / `null` | 2026-12-26 |

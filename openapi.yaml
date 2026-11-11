@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: "星遇同频 · 开放接口 (Open API v1)"
-  version: "1.19.2"
+  version: "1.20.0"
   summary: "VRChat 中文社区「星遇同频」开放数据与第三方客户端接口"
   description: |
     [星遇同频](https://vrcc.cc/match/) 的官方开放接口，基础地址为 `https://vrcc.cc/api/v1/`。
@@ -1889,12 +1889,6 @@ paths:
                         type: integer
                       mutual:
                         type: integer
-                      regenToday:
-                        deprecated: true
-                        description: 已弃用：网页不显示，2026-11-26 起不再返回
-                      styles:
-                        deprecated: true
-                        description: 已弃用：网页不显示，2026-11-26 起不再返回
                       notes:
                         type: integer
                       msgs:
@@ -1905,8 +1899,6 @@ paths:
                   in: 1
                   out: 2
                   mutual: 1
-                  regenToday: 0
-                  styles: []
                   notes: 0
                   msgs: 0
         "403": { description: "权限不够（scope / scope_unreviewed）" }
@@ -1941,12 +1933,6 @@ paths:
                         type: integer
                       mutual:
                         type: integer
-                      regenToday:
-                        deprecated: true
-                        description: 已弃用：网页不显示，2026-11-26 起不再返回
-                      styles:
-                        deprecated: true
-                        description: 已弃用：网页不显示，2026-11-26 起不再返回
                       notes:
                         type: integer
                       msgs:
@@ -1957,8 +1943,6 @@ paths:
                   in: 2
                   out: 2
                   mutual: 1
-                  regenToday: 0
-                  styles: []
                   notes: 0
                   msgs: 0
         "403": { description: "权限不够（scope / scope_unreviewed）" }
@@ -4192,7 +4176,7 @@ paths:
                   counts:
                     type: object
                     additionalProperties: true
-                    description: "连向我（in）、我连向（out）、互相连上（mutual）、未读通知（notes）、未读私聊（msgs）。regenToday、styles 已弃用（网页不显示），2026-11-26 起不再返回"
+                    description: "连向我（in）、我连向（out）、互相连上（mutual）、未读通知（notes）、未读私聊（msgs）。（regenToday、styles 2026-11-26 起不再返回）"
                   seen:
                     type: integer
                     description: "上次看过的最新时间（毫秒），at 比它新的是新的"
