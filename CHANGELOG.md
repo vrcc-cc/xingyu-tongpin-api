@@ -2,7 +2,7 @@
 
 接口要变的地方先写在这里。兼容和弃用的规则见 [README → 兼容和弃用](README.md#兼容和弃用)：只做加法，要删要改的至少再留 60 天。每条后面括号里是版本号。
 
-## 2026-12-xx · 开放数据的缓存校验（1.22.0）
+## 2026-12-09 · 开放数据的缓存校验（1.22.0）
 
 只加不改，没有新权限。回应 [issue #3](https://github.com/vrcc-cc/xingyu-tongpin-api/issues/3)：开放数据没有 `ETag`，带 `If-None-Match` 再问还是整份 `200`。
 
@@ -10,16 +10,16 @@
 - **跨域**：`Access-Control-Expose-Headers` 加 `ETag`；开放数据的预检认 `If-None-Match`。
 - README「请求规范」里新写了一节「[缓存和 ETag](README.md#缓存和-etag)」，写清服务器缓存（最长 5 分钟，一个社团 1 分钟）和 `max-age=60` 的区别。
 
-## 2026-12-xx · 提醒的种类（1.21.0）
+## 2026-12-09 · 提醒的种类（1.21.0）
 
 只加不改，没有新权限。回应 [issue #4](https://github.com/vrcc-cc/xingyu-tongpin-api/issues/4)：客户端想给星轨相交和其他提醒配不同的图标、做筛选。
 
 - **`GET /me/notifications`、`GET /me/notifications/recent`**：每条提醒多一个可选的 `kind`，同一件事同一个值；`link`、`mutual`、`gift`、`invite`、`yq` 和 `me/notes` 的 `kind` 同名同义，另有 `cross` 星轨相交、`today` 新一轮今日星、`chat` 私聊、`xd` 星搭、`support` 官方号（见 [README → 提醒的种类](README.md#提醒的种类kind1210-起)）。上线前的提醒和后台测试通知没有这个字段；以后可能加新的值，不认识或没有就照旧显示文字。原来的字段不变。
 - 示例里的提醒正文换成服务器真会发的「有颗星连了你。」。
 
-## 2026-11-26 · 停止返回 counts.regenToday、counts.styles（1.20.0）
+## 2026-12-09 · 停止返回 counts.regenToday、counts.styles（1.20.0）
 
-按 1.10.1 写好的日子（[弃用中](README.md#弃用中)），只删这两个字段，别的不变。
+1.10.1 写好的日子是 11-26（[弃用中](README.md#弃用中)），实际 12-09 才停，晚了两周。只删这两个字段，别的不变。
 
 - **`counts.regenToday`、`counts.styles`**：`GET /me/inbox`，隐藏（`POST /me/stars/{n}/hide`）、恢复（`…/unhide`）的回答里的 `counts` 不再有这两个字段。网页上从来不显示，是仓库里的数据。
 - 带着它们的回答原来有 `Sunset: Wed, 25 Nov 2026 16:00:00 GMT`；现在这些回答只在还带着 12-26 那批字段时才有 `Deprecation` / `Sunset`。

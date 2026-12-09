@@ -4235,7 +4235,7 @@ paths:
                   counts:
                     type: object
                     additionalProperties: true
-                    description: "连向我（in）、我连向（out）、互相连上（mutual）、未读通知（notes）、未读私聊（msgs）。（regenToday、styles 2026-11-26 起不再返回）"
+                    description: "连向我（in）、我连向（out）、互相连上（mutual）、未读通知（notes）、未读私聊（msgs）。（regenToday、styles 2026-12-09 起不再返回，原定 11-26）"
                   seen:
                     type: integer
                     description: "上次看过的最新时间（毫秒），at 比它新的是新的"
@@ -4746,13 +4746,13 @@ components:
       description: "上次回答的 ETag。可以写几个（逗号分隔），带不带 W/ 都认，* 也认；对上回答 304、没有正文（1.22.0 起）"
       schema:
         type: string
-        example: 'W/"e544afa9f08640200e5591e0879d12f8"'
+        example: 'W/"04135364aad9ad27df523b18967601ba"'
   headers:
     ETag:
       description: "弱 ETag：这份回答的标识，引号里的内容不要解析、原样放进 If-None-Match。回答一样就一样；服务器缓存重算时 at 会变，所以内容没变也可能换（1.22.0 起）"
       schema:
         type: string
-        example: 'W/"e544afa9f08640200e5591e0879d12f8"'
+        example: 'W/"04135364aad9ad27df523b18967601ba"'
   responses:
     NotModified:
       description: "If-None-Match 对上了：内容没变，用缓存里的那份。没有正文；ETag、Cache-Control 和跨域头和 200 一样。不算每天的次数（1.22.0 起）"
