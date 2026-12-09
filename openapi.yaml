@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: "星遇同频 · 开放接口 (Open API v1)"
-  version: "1.21.0"
+  version: "1.22.0"
   summary: "VRChat 中文社区「星遇同频」开放数据与第三方客户端接口"
   description: |
     [星遇同频](https://vrcc.cc/match/) 的官方开放接口，基础地址为 `https://vrcc.cc/api/v1/`。
@@ -202,9 +202,13 @@ paths:
           schema:
             type: string
             example: "dev-mywidget"
+        - $ref: "#/components/parameters/IfNoneMatch"
       responses:
         '200':
           description: "成功返回地图榜排行"
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
           content:
             application/json:
               schema:
@@ -271,6 +275,8 @@ paths:
                         weight: null
                         page: "https://vrcc.cc/maps/wrld_c3cf550b-b987-45ef-8b96-cc61fa6c2fde"
                         img: "https://vrcc.cc/maps/wrld_c3cf550b-b987-45ef-8b96-cc61fa6c2fde.jpg"
+        '304':
+          $ref: "#/components/responses/NotModified"
         '403':
           $ref: "#/components/responses/ClientError"
         '429':
@@ -309,9 +315,13 @@ paths:
           in: query
           description: "客户端标识（仅在无法发送 X-Client 请求头时使用）"
           schema: { type: string }
+        - $ref: "#/components/parameters/IfNoneMatch"
       responses:
         '200':
           description: "模型榜排行"
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
           content:
             application/json:
               schema:
@@ -336,6 +346,8 @@ paths:
                     type: array
                     items:
                       $ref: "#/components/schemas/BoardModel"
+        '304':
+          $ref: "#/components/responses/NotModified"
         '400':
           description: "sort 或 w 不对（bad_request）"
         '403':
@@ -360,9 +372,13 @@ paths:
           required: true
           description: "BOOTH 商品编号"
           schema: { type: integer }
+        - $ref: "#/components/parameters/IfNoneMatch"
       responses:
         '200':
           description: "一个模型"
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
           content:
             application/json:
               schema:
@@ -375,6 +391,8 @@ paths:
                     items:
                       $ref: "#/components/schemas/ModelHot"
                   at: { type: integer }
+        '304':
+          $ref: "#/components/responses/NotModified"
         '404':
           description: "不在榜上（not_found）"
         '403':
@@ -400,9 +418,13 @@ paths:
           in: query
           description: "从第几条开始（0 起的整数，最大 10000；别的写法返回 400，超过总数给空数组）。和 limit 一起翻页，照回答的 next 问下一页（1.19.2 起）"
           schema: { type: integer, minimum: 0, maximum: 10000, default: 0 }
+        - $ref: "#/components/parameters/IfNoneMatch"
       responses:
         '200':
           description: "公开的社团"
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
           content:
             application/json:
               schema:
@@ -415,6 +437,8 @@ paths:
                       $ref: "#/components/schemas/Club"
                   next: { type: [integer, "null"], description: "下一页的 offset，最后一页是 null" }
                   at: { type: integer, description: "列表生成的时间（毫秒）" }
+        '304':
+          $ref: "#/components/responses/NotModified"
         '403':
           $ref: "#/components/responses/ClientError"
         default:
@@ -435,9 +459,13 @@ paths:
           required: true
           description: "群组短码，如 VRCN.0483（大小写都行）。没有公开的社团列表：短码来自 VRChat 群组本身、群组链接栏里的 vrcc.cc/c/<短码>，或 GET /me/clubs"
           schema: { type: string, pattern: "^[A-Za-z0-9]{3,6}\\.\\d{4}$" }
+        - $ref: "#/components/parameters/IfNoneMatch"
       responses:
         '200':
           description: "一个社团"
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
           content:
             application/json:
               schema:
@@ -445,6 +473,8 @@ paths:
                 properties:
                   club:
                     $ref: "#/components/schemas/Club"
+        '304':
+          $ref: "#/components/responses/NotModified"
         '404':
           description: "没有这个社团，或者不是所有人可见（not_found）"
         '403':
@@ -568,9 +598,13 @@ paths:
           description: "客户端标识（仅在无法发送 X-Client 请求头时使用）"
           schema:
             type: string
+        - $ref: "#/components/parameters/IfNoneMatch"
       responses:
         '200':
           description: "成功返回在榜上的地图列表"
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
           content:
             application/json:
               schema:
@@ -585,6 +619,8 @@ paths:
                     type: array
                     items:
                       $ref: "#/components/schemas/BoardMap"
+        '304':
+          $ref: "#/components/responses/NotModified"
         '400':
           description: "参数格式不对或超过 20 个 ID（bad_request）"
           content:
@@ -619,9 +655,13 @@ paths:
           description: "客户端标识（仅在无法发送 X-Client 请求头时使用）"
           schema:
             type: string
+        - $ref: "#/components/parameters/IfNoneMatch"
       responses:
         '200':
           description: "该地图在榜上"
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
           content:
             application/json:
               schema:
@@ -633,6 +673,8 @@ paths:
                     example: 1792830000000
                   map:
                     $ref: "#/components/schemas/BoardMap"
+        '304':
+          $ref: "#/components/responses/NotModified"
         '404':
           description: "地图不在榜上（not_found）"
           content:
@@ -3944,9 +3986,13 @@ paths:
           description: "客户端标识（仅在无法发送 X-Client 请求头时使用）"
           schema:
             type: string
+        - $ref: "#/components/parameters/IfNoneMatch"
       responses:
         "200":
           description: "地图页"
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
           content:
             application/json:
               schema:
@@ -3987,6 +4033,8 @@ paths:
                   at:
                     type: integer
                     example: 1792830000000
+        '304':
+          $ref: "#/components/responses/NotModified"
         "404":
           description: "地图不在榜上（not_found）"
           content:
@@ -4013,9 +4061,13 @@ paths:
           description: "客户端标识（仅在无法发送 X-Client 请求头时使用）"
           schema:
             type: string
+        - $ref: "#/components/parameters/IfNoneMatch"
       responses:
         "200":
           description: "现在的公告"
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
           content:
             application/json:
               schema:
@@ -4069,6 +4121,8 @@ paths:
                     link: "https://vrcc.cc/match/?tab=maps"
                     cover: "https://vrcc.cc/assets/posts/maps.webp"
                     end: 1793641333399
+        '304':
+          $ref: "#/components/responses/NotModified"
         "403":
           $ref: "#/components/responses/ClientError"
         default:
@@ -4684,7 +4738,27 @@ components:
             settings: "查看你的资料和隐私设置（不含邮箱和星池）：GET /me/settings"
             clubs: "查看社团列表和社团页（含你挂着的社团）：GET /me/clubs、GET /me/clubs/{code}（敏感）"
 
+  parameters:
+    IfNoneMatch:
+      name: If-None-Match
+      in: header
+      required: false
+      description: "上次回答的 ETag。可以写几个（逗号分隔），带不带 W/ 都认，* 也认；对上回答 304、没有正文（1.22.0 起）"
+      schema:
+        type: string
+        example: 'W/"e544afa9f08640200e5591e0879d12f8"'
+  headers:
+    ETag:
+      description: "弱 ETag：这份回答的标识，引号里的内容不要解析、原样放进 If-None-Match。回答一样就一样；服务器缓存重算时 at 会变，所以内容没变也可能换（1.22.0 起）"
+      schema:
+        type: string
+        example: 'W/"e544afa9f08640200e5591e0879d12f8"'
   responses:
+    NotModified:
+      description: "If-None-Match 对上了：内容没变，用缓存里的那份。没有正文；ETag、Cache-Control 和跨域头和 200 一样。不算每天的次数（1.22.0 起）"
+      headers:
+        ETag:
+          $ref: "#/components/headers/ETag"
     ClientError:
       description: "客户端标识缺失、未登记（不是登记名单里的标识、登记过的网站 client_id 或 dev- 开头）或已被停用（client_missing / client_unknown / client_off）"
       content:

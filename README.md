@@ -17,7 +17,7 @@
 - [接口速查表](#接口速查表)
 - [使用要求（必读）](#使用要求)
 - [快速开始与接入流程](#快速开始与接入流程)
-- [请求规范与通用错误](#请求规范与通用错误)（[权限](#权限scope)）
+- [请求规范与通用错误](#请求规范与通用错误)（[缓存和 ETag](#缓存和-etag)、[权限](#权限scope)）
 - [开放数据：地图榜](#开放数据地图榜)
 - [开放数据：模型榜](#开放数据模型榜)
 - [社团](#社团)
@@ -265,6 +265,29 @@ GET /api/v1/boards/maps?limit=20&offset=20 → {"maps": [第 21–40 名], "next
 
 （`total` 和 `next` 看线上实际有几条；最后一页的 `next` 是 `null`。）
 
+### 缓存和 ETag
+
+开放数据（`boards/maps`、`maps`、`maps/{world}`、`maps/{world}/page`、`boards/models`、`models/{id}`、`clubs`、`clubs/{code}`、`announcements`）的 `200` 回答带弱 `ETag`（1.22.0 起）：
+
+- `ETag: W/"…"` 是这份回答的标识，引号里的内容不要解析，原样带回来就行；回答一样，`ETag` 就一样。
+- 再问同一个地址时带上 `If-None-Match: <上次的 ETag>`：没变回答 `304`，没有正文，用你缓存里的那份；变了照常 `200`，带新正文和新 `ETag`。
+- `If-None-Match` 可以写几个（逗号分隔），对上一个就是 `304`；带不带 `W/` 都认，`*` 也认。
+- `304` 不算每天的次数（开放数据本来就没有每天的次数）；每个网络地址每分钟 120 次的限制照样算一次。
+- 错误回答（`4xx`）没有 `ETag`。`status` 没有（`at` 每次都不同）；玩家自己的接口（`me/…`）也没有，每次都照常算次数。
+- 没有 `Last-Modified`，带 `If-Modified-Since` 不起作用。
+- 网页里：`ETag` 在 `Access-Control-Expose-Headers` 里，预检认 `If-None-Match`。
+
+**多久变一次：** 服务器在各地机房有一层缓存：地图榜（`boards/maps`，`maps`、`maps/{world}` 也从这里取）、模型榜（`boards/models`、`models/{id}`）、社团列表（`clubs`）、地图页（`maps/{world}/page`）最长 **5 分钟**重算一次；一个社团（`clubs/{code}`）最长 **1 分钟**。回答里的 `Cache-Control: public, max-age=60`（地图页 `max-age=300`）说的是你的缓存多久后该再问，不是数据多久变一次：服务器重算以前再问，拿到的还是同一份，带 `If-None-Match` 就是一个 `304`。重算时 `at` 会变，所以内容没变 `ETag` 也可能换；各地机房各自重算，偶尔会拿到另一个 `ETag`，照常收下 `200` 就行。
+
+建议过了 `max-age` 带 `If-None-Match` 再问。不想多问的，地图榜、模型榜、社团列表和地图页可以自己按 5 分钟缓存；公告（停站说明在里面）和一个社团别放这么久。
+
+```
+GET /api/v1/boards/maps?limit=20
+  → 200，ETag: W/"e544afa9f08640200e5591e0879d12f8"，正文
+GET /api/v1/boards/maps?limit=20   If-None-Match: W/"e544afa9f08640200e5591e0879d12f8"
+  → 304，没有正文（没变）；或 200，新的 ETag 和正文（变了）
+```
+
 ### 权限（scope）
 
 每个令牌都带一串权限，只能调权限里有的接口。多个权限用空格分开（逗号、`+` 也行）。
@@ -366,14 +389,14 @@ GET /api/v1/boards/maps?limit=20&offset=20 → {"maps": [第 21–40 名], "next
 
 ### 桌面客户端页面的跨域（CORS）说明
 
-- **开放数据**（`boards/maps`、`maps`、`maps/{world}`）和 `status`：任何网页都能直接读（`Access-Control-Allow-Origin: *`），可以带 `X-Client` 请求头。社区网站、群机器人的网页不用再经过自己的服务器。
+- **开放数据**（`boards/maps`、`maps`、`maps/{world}` 等）和 `status`：任何网页都能直接读（`Access-Control-Allow-Origin: *`），可以带 `X-Client` 和 `If-None-Match` 请求头。社区网站、群机器人的网页不用再经过自己的服务器。
 - **玩家自己的接口**，从浏览器/WebView 页面里直接发请求的客户端（比如用 Tauri 做的）：只有以下 `Origin` 来源能读到回答：
   - `tauri://localhost`
   - `http://tauri.localhost`、`https://tauri.localhost`
   - `null`（本地文件页面 `file://`）
   - `http://localhost`、`http://127.0.0.1`（本地开发时）
   - 普通网站的网页读不到玩家自己的接口。
-- **页面能读到的响应头**：`Retry-After`、`RateLimit-Limit`、`RateLimit-Remaining`、`RateLimit-Reset`、`Deprecation`、`Sunset`。
+- **页面能读到的响应头**：`Retry-After`、`RateLimit-Limit`、`RateLimit-Remaining`、`RateLimit-Reset`、`Deprecation`、`Sunset`、`ETag`（1.22.0 起）。
 - **从程序后端或脚本直接发请求**（Rust、Node.js、Python、C# 等）：不受浏览器跨域限制。
 - **`oauth/token` 和 `oauth/userinfo`**：任何网站都能跨域调用（`Access-Control-Allow-Origin: *`），只有前端的网站可以直接在浏览器里用 PKCE 换令牌。
 - **网站调 `me/…`**：普通网站的网页跨域读不到，要从你的服务器发。
@@ -1681,7 +1704,7 @@ curl -H "X-Client: app_0123456789abcdef" -H "Authorization: Bearer <access_token
 
 ## 运行状态
 
-[vrcc.cc/status](https://vrcc.cc/status/) 显示网站和开放接口现在能不能用，每分钟检查一次。程序里可以用 `GET /api/v1/status`：不用 `client`，回答 `{"at": 毫秒时间, "state": "ok"}`；连不上或回答不是 `200`，就是接口出问题了。
+[vrcc.cc/status](https://vrcc.cc/status/) 显示网站和开放接口现在能不能用，每分钟检查一次。程序里可以用 `GET /api/v1/status`：不用 `client`，回答 `{"at": 毫秒时间, "state": "ok"}`；连不上或回答不是 `200`，就是接口出问题了。没有 `ETag`：`at` 每次都不同。
 
 ---
 
@@ -1770,7 +1793,7 @@ curl -H "X-Client: app_0123456789abcdef" -H "Authorization: Bearer <access_token
 | **连接码（`/connect`）** | 每个网络地址每天 **30 次** |
 | **用星遇同频登录（玩家点「继续」）** | 每位玩家每天 **100 次** |
 | **打分（`/me/maps/{world}/rating`）** | 和网页地图榜共用每天的打分与添图次数 |
-| **开放数据（地图榜、模型榜、社团列表）** | 服务器最多 **5 分钟**更新一次，问得再勤也是同一份；一个社团（`clubs/{code}`）最多 1 分钟 |
+| **开放数据（地图榜、模型榜、社团列表、地图页）** | 服务器最多 **5 分钟**更新一次，问得再勤也是同一份；一个社团（`clubs/{code}`）最多 1 分钟。带 `If-None-Match` 再问，没变回答 `304`，不算每天的次数（见[缓存和 ETag](#缓存和-etag)） |
 | **写，每个授权每天** | 连线和说一句合计 **20**；私聊和撤回合计 **100**；发星友圈 **5**；各种举报合计 **10**；隐藏和恢复合计 **50**；评论 **50**；点亮 **200**；各种删除和合照合计 **50**；地图赞踩 **200**；添加地图 **10**；写介绍 **10**。网页自己的上限照样算 |
 
 ---
