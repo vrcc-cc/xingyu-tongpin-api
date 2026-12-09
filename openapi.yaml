@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: "星遇同频 · 开放接口 (Open API v1)"
-  version: "1.20.0"
+  version: "1.21.0"
   summary: "VRChat 中文社区「星遇同频」开放数据与第三方客户端接口"
   description: |
     [星遇同频](https://vrcc.cc/match/) 的官方开放接口，基础地址为 `https://vrcc.cc/api/v1/`。
@@ -887,6 +887,8 @@ paths:
         - **首次调用（不带 `since`）**：仅返回当前最新游标 `last` 和未读红点 `dot`，`items` 为空数组（不重放历史提醒）。
         - **后续调用（带上一次的 `last` 作为 `since`）**：返回 `since` 之后产生的新提醒（最多 5 条，按时间从旧到新排列，仅保留最近 24 小时）。
         - 如果收到 `404 gone`，说明令牌已失效（玩家在网页断开、同一客户端再次授权、或删除了星），客户端应立即停止轮询并重新走设备授权。
+
+        每条提醒可能带 `kind`（1.21.0 起），见 `Notice.kind`；没有或不认识时照旧显示 `title` 和 `body`。
       security:
         - client: []
           token: []
@@ -936,8 +938,9 @@ paths:
                     items:
                       - id: 1042
                         title: "星遇同频"
-                        body: "有人连向了你"
+                        body: "有颗星连了你。"
                         at: 1792830000000
+                        kind: "link"
                     every: 60
                     dot: 2
                 initial:
@@ -975,6 +978,8 @@ paths:
 
         获取最近 24 小时内的最后 5 条提醒（**新的在前**），包含对应的站内跳转路径 `url`。
         与 `/me/crossings`、`/me/mutuals`、`/me/maps/{world}` 共享每个授权每天 1000 次的查看额度。
+
+        每条提醒可能带 `kind`（1.21.0 起），见 `Notice.kind`；没有或不认识时照旧显示 `title` 和 `body`。
       security:
         - client: []
           token: []
@@ -5233,11 +5238,15 @@ components:
         body:
           type: string
           description: "提醒正文"
-          example: "有人连向了你"
+          example: "有颗星连了你。"
         at:
           type: integer
           description: "产生时间（毫秒时间戳）"
           example: 1792830000000
+        kind:
+          type: string
+          description: "提醒的种类（1.21.0 起；可能没有这个字段）：link 有星连了你、mutual 互相连上、gift 礼物、invite 朋友用了你的口令、yq 星友圈、cross 星轨相交、today 新一轮今日星、chat 私聊、xd 星搭、support 官方号。前五个与 /me/notes 的 kind 同名同义。同一件事永远同一个值；上线前的提醒和后台测试通知没有。以后可能加新的值，不认识或没有时照旧显示 title 和 body"
+          example: "link"
 
     BoardMap:
       type: object
